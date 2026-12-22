@@ -566,10 +566,19 @@ int SDL_Flip(SDL_Surface *screen)
                 vram_screen[(4 + y) * 256 + mx + x] = red;
     }
 
-    if ((flip_count % 300) == 0)
-        iprintf("flip %u  heapfrei %u\n",
-                (unsigned)flip_count,
+    if ((flip_count % 30) == 0)
+    {
+        /* HW-Diagnose: Checksumme des Surface-Inhalts. Aendert sie sich
+         * nicht, zeichnet draw() auf HW nicht in den Puffer. */
+        uint32_t sum = 0;
+        const uint16_t *p = (const uint16_t *)screen->pixels;
+        /* obere 8 Zeilen aussparen (dort liegt das Blink-Tile) */
+        for (int i = 8 * 256; i < 256 * 192; i += 97)
+            sum = sum * 31 + p[i];
+        iprintf("\x1b[20;0H flip %u sum=%08lx heap=%u   ",
+                (unsigned)flip_count, (unsigned long)sum,
                 (unsigned)(getHeapLimit() - (uint32_t)sbrk(0)));
+    }
     return 0;
 }
 
