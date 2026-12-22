@@ -590,6 +590,11 @@ GameSession::action(double frame_ratio)
 void 
 GameSession::draw()
 {
+  {
+    static unsigned dbg_draws = 0;
+    if (++dbg_draws % 100 == 0)
+      iprintf("DRAW %u\n", dbg_draws);
+  }
   world->draw();
   drawstatus();
 
@@ -677,6 +682,10 @@ GameSession::run()
 
   draw();
 
+  iprintf("RUN start surf=%p vid=%p w=%d\n",
+          (void*)screen->pixels, (void*)SDL_GetVideoSurface()->pixels,
+          world->get_level()->width);
+
   while (exit_status == ES_NONE)
     {
       /* Calculate the movement-factor */
@@ -713,6 +722,14 @@ GameSession::run()
         }
 
       draw();
+
+      /* HW-Diagnose: laeuft der Draw im Level-Loop? */
+      {
+        static unsigned dbg_frames = 0;
+        if (++dbg_frames % 100 == 0)
+          iprintf("RUN f=%u surf=%p w=%d\n", dbg_frames,
+                  (void*)screen->pixels, world->get_level()->width);
+      }
 
       /* Time stops in pause mode */
       if(game_pause || Menu::current())

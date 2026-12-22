@@ -544,13 +544,16 @@ int SDL_Flip(SDL_Surface *screen)
                 ((uint16_t *)screen->pixels)[y * 256 + (252 + x)] = col;
     }
 
-    /* Auf VBlank warten, dann Puffer per DMA in VRAM schieben.
-     * DMA umgeht das CPU-Cache -> Quelle vorher flushen.
-     * (CPU-Loop war auf echter Hardware zu langsam fuer das
-     * VBlank-Fenster -> Tearing.) */
+    /* Auf VBlank warten, dann Puffer in VRAM schieben.
+     * CPU-Copy (liest durch den Cache -> immer aktuelle Daten).
+     * DMA-Variante (DC_FlushRange+dmaCopy) zeigte auf echter Hardware
+     * einen stehengebliebenen Screen -> erstmal wieder CPU-Copy. */
     swiWaitForVBlank();
-    DC_FlushRange(screen->pixels, 256 * 192 * 2);
-    dmaCopy(screen->pixels, vram_screen, 256 * 192 * 2);
+    uint32_t *src = (uint32_t *)screen->pixels;
+    uint32_t *dst = (uint32_t *)vram_screen;
+    int n = 256 * 192 / 2;
+    for (int i = 0; i < n; i++)
+        dst[i] = src[i];
 
     if ((flip_count % 300) == 0)
         iprintf("flip %u  heapfrei %u\n",
