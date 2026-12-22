@@ -18,12 +18,13 @@
 /* Hilfen                                                             */
 /* ------------------------------------------------------------------ */
 
+/* DS-2D-Bitmap ist BGR555: B in Bit 10-14, R in Bit 0-4! */
 #define RGB555(r, g, b) \
-    ((uint16_t)(0x8000 | (((r) >> 3) << 10) | (((g) >> 3) << 5) | ((b) >> 3)))
+    ((uint16_t)(0x8000 | (((b) >> 3) << 10) | (((g) >> 3) << 5) | ((r) >> 3)))
 
 static SDL_PixelFormat stx_format = {
     16, 2, 255,
-    0x7C00, 0x03E0, 0x001F, 0x8000
+    0x001F, 0x03E0, 0x7C00, 0x8000
 };
 
 static char error_msg[128];
@@ -205,7 +206,8 @@ void SDL_SetClipRect(SDL_Surface *s, const SDL_Rect *r)
 Uint32 SDL_MapRGB(const SDL_PixelFormat *fmt, Uint8 r, Uint8 g, Uint8 b)
 {
     (void)fmt;
-    return 0x8000 | (((uint32_t)r >> 3) << 10) | (((uint32_t)g >> 3) << 5) | (b >> 3);
+    /* BGR555: B in die hohen Bits, R in die niedrigen (DS-2D-Format) */
+    return 0x8000 | (((uint32_t)b >> 3) << 10) | (((uint32_t)g >> 3) << 5) | (r >> 3);
 }
 
 Uint32 SDL_MapRGBA(const SDL_PixelFormat *fmt, Uint8 r, Uint8 g, Uint8 b, Uint8 a)
@@ -542,13 +544,13 @@ int SDL_Flip(SDL_Surface *screen)
                 ((uint16_t *)screen->pixels)[y * 256 + (252 + x)] = col;
     }
 
-    /* Auf VBlank warten, dann Puffer in VRAM schieben */
+    /* Auf VBlank warten, dann Puffer per DMA in VRAM schieben.
+     * DMA umgeht das CPU-Cache -> Quelle vorher flushen.
+     * (CPU-Loop war auf echter Hardware zu langsam fuer das
+     * VBlank-Fenster -> Tearing.) */
     swiWaitForVBlank();
-    uint32_t *src = (uint32_t *)screen->pixels;
-    uint32_t *dst = (uint32_t *)vram_screen;
-    int n = 256 * 192 / 2;
-    for (int i = 0; i < n; i++)
-        dst[i] = src[i];
+    DC_FlushRange(screen->pixels, 256 * 192 * 2);
+    dmaCopy(screen->pixels, vram_screen, 256 * 192 * 2);
 
     if ((flip_count % 300) == 0)
         iprintf("flip %u  heapfrei %u\n",

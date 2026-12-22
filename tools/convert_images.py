@@ -6,7 +6,8 @@ Aufruf: convert_images.py <quell-data-dir> <ziel-dir>
 
 Ergebnis: <ziel-dir>/images/**.stx mit gleichem relativen Pfad.
 Format:  "STX1" u16 w u16 h u8 has_alpha u8 pad[3] w*h*u16 LE
-         Pixel: Bit15 = Alpha(1=opak), 5 Bit R, 5 Bit G, 5 Bit B.
+         Pixel: Bit15 = Alpha(1=opak), 5 Bit B, 5 Bit G, 5 Bit R
+         (BGR555 - die DS-2D-Engine liest B in den hohen Bits).
 """
 import os
 import sys
@@ -61,12 +62,12 @@ def convert_one(src, dst):
     if has_alpha:
         for p in px:
             r, g, b, a = p[0], p[1], p[2], p[3]
-            v = (0x8000 if a >= 128 else 0) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
+            v = (0x8000 if a >= 128 else 0) | ((b >> 3) << 10) | ((g >> 3) << 5) | (r >> 3)
             out += v.to_bytes(2, "little")
     else:
         for p in px:
             r, g, b = p[0], p[1], p[2]
-            v = 0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
+            v = 0x8000 | ((b >> 3) << 10) | ((g >> 3) << 5) | (r >> 3)
             out += v.to_bytes(2, "little")
 
     os.makedirs(os.path.dirname(dst), exist_ok=True)
