@@ -1,4 +1,16 @@
-*.lnk
+# Build-Artefakte
 *.elf
 *.nds
 *.o
+*.a
+*.d
+build/
+test/dsi_test/build/
+
+# Lokale Toolchain / SDK / Emulator-Builds (werden ueber tools/setup-dev-env.sh rekonstruiert)
+.sdk/
+.tools/
+
+# Systemdateien
+.DS_Store
+*~
