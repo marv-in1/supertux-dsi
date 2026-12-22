@@ -484,7 +484,9 @@ int SDL_Init(Uint32 flags)
     /* Unter-Screen: Textkonsole fuer Debug-Ausgaben */
     videoSetModeSub(MODE_0_2D);
     vramSetBankC(VRAM_C_SUB_BG);
-    consoleInit(NULL, 0, BgType_Text8bpp, BgSize_R_256x256, 0, 0, false, true);
+    /* Bewaehrtes Standard-Setup (4bpp, Mapbase 22, Tilebase 3) -
+     * 8bpp mit Base 0 fuehrte zu defekten Glyphen auf der Konsole */
+    consoleInit(NULL, 0, BgType_Text4bpp, BgSize_T_256x256, 22, 3, false, true);
 
     /* Tasten + Touch */
     keysSetRepeat(repeat_delay, repeat_interval);

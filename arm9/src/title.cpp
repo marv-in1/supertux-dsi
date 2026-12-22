@@ -293,6 +293,7 @@ void title(void)
   printCopyright();
 
   Menu::set_current(main_menu);
+  iprintf("title-loop start\n");
   while (Menu::current())
     {
       // if we spent to much time on a menu entry
@@ -417,6 +418,7 @@ void title(void)
       frame++;
       SDL_Delay(25);
     }
+  iprintf("TITLE-LOOP ENDE current=%p\n", (void*)Menu::current());
   /* Free surfaces: */
 
   free_contrib_menu();

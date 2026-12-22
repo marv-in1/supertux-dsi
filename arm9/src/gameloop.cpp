@@ -563,6 +563,7 @@ GameSession::check_end_conditions()
 
       if (player_status.lives < 0)
         { // No more lives!?
+          iprintf("GAMEOVER-Pfad lives=%d\n", player_status.lives);
           if(st_gl_mode != ST_GL_TEST)
             drawendscreen();
           
@@ -879,6 +880,7 @@ GameSession::drawendscreen()
   else
     drawgradient(get_level()->bkgd_top, get_level()->bkgd_bottom);
 
+  iprintf("ENDSCREEN gezeichnet\n");
   blue_text->drawf("GAMEOVER", 0, 200, A_HMIDDLE, A_TOP, 1);
 
   sprintf(str, "SCORE: %d", player_status.score);

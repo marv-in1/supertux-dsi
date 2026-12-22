@@ -597,8 +597,8 @@ void st_general_setup(void)
   arrow_right = new Surface(datadir + "/images/icons/right.png", USE_ALPHA);
 
   /* Load the mouse-cursor */
-  //mouse_cursor = new MouseCursor( datadir + "/images/status/mousecursor.png",1);
-  //MouseCursor::set_current(mouse_cursor);
+  mouse_cursor = new MouseCursor( datadir + "/images/status/mousecursor.png",1);
+  MouseCursor::set_current(mouse_cursor);
 }
 
 void st_general_free(void)

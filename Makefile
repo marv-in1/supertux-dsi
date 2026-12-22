@@ -38,19 +38,31 @@ rom: $(ROM)
 $(ROM): rom-build
 
 .PHONY: rom-build
-rom-build: nitro
+rom-build: nitro build/libshim/lib/libnds9_stx.a
 	$(MAKE) -f Makefile.arm9 \
 		SPECS=$(BLOCKSDS)/sys/crts/dsi_arm9.specs \
 		ARM_NONE_EABI_PATH=.sdk/wrap/ \
 		DEFINES="-DNOOPENGL -DDS_MAXMOD -include port_compat.h" \
 		SOURCEDIRS="arm9/src nds/src" \
 		INCLUDEDIRS="arm9/src nds/include $(BLOCKSDS)/libs/maxmod/include /tmp/w/zlib-arm/include" \
-		LIBS="-lnds9 -lmm9 -lz -lstdc++ -lc" \
-		LIBDIRS="$(BLOCKSDS)/libs/libnds $(BLOCKSDS)/libs/maxmod /tmp/w/zlib-arm" \
-		LIBDIRS="$(BLOCKSDS)/libs/libnds $(BLOCKSDS)/libs/maxmod /tmp/w/zlib-arm" \
+		LIBS="-lnds9_stx -lnds9 -lmm9 -lz -lstdc++ -lc" \
+		LIBDIRS="build/libshim $(BLOCKSDS)/libs/libnds $(BLOCKSDS)/libs/maxmod /tmp/w/zlib-arm" \
 		--no-print-directory
 	$(BLOCKSDS)/tools/ndstool/ndstool -c $(ROM) \
 		-7 $(ARM7ELF) -9 build/arm9.elf \
 		-b $(ICON) "$(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)" \
 		-uc 3 -d $(ROMROOT)
 	@echo "fertig: $(ROM)"
+
+build/libshim/lib/libnds9_stx.a: $(BLOCKSDS)/libs/libnds/lib/libnds9.a
+	@mkdir -p build/libshim/lib
+	$(ARM_NONE_EABI_PATH)arm-none-eabi-objcopy --redefine-sym scanKeys=stx_scanKeys_orig \
+		--redefine-sym keysDown=stx_keysDown_orig \
+		--redefine-sym keysUp=stx_keysUp_orig \
+		--redefine-sym keysHeld=stx_keysHeld_orig \
+		--redefine-sym keysSetRepeat=stx_keysSetRepeat_orig \
+		--redefine-sym keysCurrent=stx_keysCurrent_orig \
+		--redefine-sym keysDownRepeat=stx_keysDownRepeat_orig \
+		--redefine-sym touchRead=stx_touchRead_orig \
+		--redefine-sym setTransferInputData=stx_setTransferInputData_orig \
+		$< $@

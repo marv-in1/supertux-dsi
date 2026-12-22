@@ -125,6 +125,7 @@ Menu::push_current(Menu* pmenu)
 void
 Menu::pop_current()
 {
+  iprintf("MENU pop_current\n");
   if (!last_menus.empty())
   {
     current_ = last_menus.back();
@@ -141,6 +142,7 @@ Menu::pop_current()
 void
 Menu::set_current(Menu* menu)
 {
+  if (!menu) iprintf("MENU set_current(NULL)!\n");
   last_menus.clear();
 
   if (menu)
@@ -403,6 +405,7 @@ Menu::action()
           break;
 
         case MN_ACTION:
+          iprintf("MN_ACTION hit item %d\n", active_item);
           Menu::set_current(0);
           item[active_item].toggled = true;
           break;
