@@ -555,15 +555,13 @@ int SDL_Flip(SDL_Surface *screen)
     for (int i = 0; i < n; i++)
         dst[i] = src[i];
 
-    /* HW-Diagnose: roter Marker direkt ins VRAM schreiben.
-     * Bewegt sich der rote Balken auf dem Top-Screen, lebt der
-     * VRAM->Display-Pfad; dann liegt das Problem am Surface-Inhalt. */
+    /* HW-Diagnose: kompletter Streifen direkt ins VRAM - blinkt rot/gruen.
+     * Blinkt der Streifen auf HW -> VRAM->Display-Pfad lebt, Problem
+     * liegt am Surface-Copy. Blinkt er nicht -> Display liest woanders. */
     {
-        int mx = (int)((flip_count * 2) % 248);
-        uint16_t red = 0x801F; /* BGR555: R in Bit 0-4 */
-        for (int y = 0; y < 8; y++)
-            for (int x = 0; x < 8; x++)
-                vram_screen[(4 + y) * 256 + mx + x] = red;
+        uint16_t c = (flip_count & 32) ? 0x801F : 0x83E0; /* BGR555 rot/gruen */
+        for (int i = 0; i < 256 * 32; i++)
+            vram_screen[i] = c;
     }
 
     if ((flip_count % 30) == 0)
