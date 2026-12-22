@@ -58,9 +58,12 @@ Text::Text(const std::string& file, int kind_, int w_, int h_)
   conv = SDL_DisplayFormatAlpha(chars->impl->get_sdl_surface());
   pixels = conv->w * conv->h;
   SDL_LockSurface(conv);
+  /* Achtung: Alle Surfaces sind hier 16-Bit (RGBA5551, Bit15 = Alpha).
+   * (Der alte Code behandelte den Puffer als Uint32 und lief
+   * 2x ueber das Ende hinaus -> Heap-Corruption + zerhackte Glyphen.) */
   for(i = 0; i < pixels; ++i)
     {
-      Uint32 *p = (Uint32 *)conv->pixels + i;
+      Uint16 *p = (Uint16 *)conv->pixels + i;
       *p = *p & conv->format->Amask;
     }
   SDL_UnlockSurface(conv);
