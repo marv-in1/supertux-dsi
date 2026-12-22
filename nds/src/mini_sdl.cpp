@@ -555,6 +555,17 @@ int SDL_Flip(SDL_Surface *screen)
     for (int i = 0; i < n; i++)
         dst[i] = src[i];
 
+    /* HW-Diagnose: roter Marker direkt ins VRAM schreiben.
+     * Bewegt sich der rote Balken auf dem Top-Screen, lebt der
+     * VRAM->Display-Pfad; dann liegt das Problem am Surface-Inhalt. */
+    {
+        int mx = (int)((flip_count * 2) % 248);
+        uint16_t red = 0x801F; /* BGR555: R in Bit 0-4 */
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+                vram_screen[(4 + y) * 256 + mx + x] = red;
+    }
+
     if ((flip_count % 300) == 0)
         iprintf("flip %u  heapfrei %u\n",
                 (unsigned)flip_count,

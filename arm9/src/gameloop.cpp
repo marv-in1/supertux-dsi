@@ -592,8 +592,8 @@ GameSession::draw()
 {
   {
     static unsigned dbg_draws = 0;
-    if (++dbg_draws % 100 == 0)
-      iprintf("DRAW %u\n", dbg_draws);
+    if (++dbg_draws % 30 == 0)
+      iprintf("\x1b[22;0H DRAW %u   ", dbg_draws);
   }
   world->draw();
   drawstatus();
@@ -682,9 +682,8 @@ GameSession::run()
 
   draw();
 
-  iprintf("RUN start surf=%p vid=%p w=%d\n",
-          (void*)screen->pixels, (void*)SDL_GetVideoSurface()->pixels,
-          world->get_level()->width);
+  iprintf("\x1b[21;0H RUNstart w=%d eq=%d   ", world->get_level()->width,
+          (int)(screen->pixels == SDL_GetVideoSurface()->pixels));
 
   while (exit_status == ES_NONE)
     {
@@ -723,12 +722,13 @@ GameSession::run()
 
       draw();
 
-      /* HW-Diagnose: laeuft der Draw im Level-Loop? */
+      /* HW-Diagnose: laeuft der Draw im Level-Loop? (feste Zeile 23) */
       {
         static unsigned dbg_frames = 0;
-        if (++dbg_frames % 100 == 0)
-          iprintf("RUN f=%u surf=%p w=%d\n", dbg_frames,
-                  (void*)screen->pixels, world->get_level()->width);
+        if (++dbg_frames % 30 == 0)
+          iprintf("\x1b[23;0H RUN f=%u w=%d eq=%d   ", dbg_frames,
+                  world->get_level()->width,
+                  (int)(screen->pixels == SDL_GetVideoSurface()->pixels));
       }
 
       /* Time stops in pause mode */
