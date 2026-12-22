@@ -33,7 +33,9 @@
 
 #include <nds.h>
 #include <maxmod9.h>
+#ifdef DS_MP3
 #include <mp3_shared.h>
+#endif
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -340,7 +342,7 @@ void st_directory_setup(void)
   sprintf(str, "%s/levels", st_dir);
   mkdir(str, 0755);
 
-  datadir = "/data/supertux";
+  datadir = "data"; /* NitroFS-Wurzel: alle Spieldaten liegen im ROM */
   printf("Datadir: %s\n", datadir.c_str());
 }
 
@@ -794,7 +796,9 @@ void st_audio_setup(void)
 	sprintf(binfile, "%s/soundbank.bin", datadir.c_str());
 	iprintf("%s\n", binfile);
 
+#ifdef DS_MP3
 	mp3_init();
+#endif
 	mmInitDefault(binfile);
 	open_audio();
 	use_sound = true;
@@ -867,9 +871,12 @@ void st_shutdown(void)
 
 void st_abort(const std::string& reason, const std::string& details)
 {
-  printf("\nError: %s\n%s\n\n", reason.c_str(), details.c_str());
+  /* Fehler sichtbar machen und ANHALTEN (kein Reset mehr,
+   * damit die Meldung auf der Konsole lesbar bleibt) */
+  iprintf("\nError: %s\n%s\n\n", reason.c_str(), details.c_str());
   st_shutdown();
-  abort();
+  while (1)
+    swiWaitForVBlank();
 }
 
 /* Set Icon (private) */

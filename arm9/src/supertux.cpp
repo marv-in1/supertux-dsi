@@ -22,6 +22,8 @@
 #include <ctype.h>
 
 #include <nds.h>
+#include <filesystem.h>
+#include <unistd.h>
 #include <maxmod9.h>
 #include <fat.h>
 
@@ -40,11 +42,15 @@
 
 int main(int argc, char * argv[])
 {
-  consoleDemoInit();
-  if (!fatInitDefault())
+  /* Spieldaten liegen im ROM (NitroFS); FAT nur als Fallback.
+   * Die Textkonsole auf dem Unter-Screen richtet SDL_Init ein. */
+  if (nitroFSInit(NULL))
+    chdir("nitro:/");
+  else if (!fatInitDefault())
   {
-	  iprintf("failed to init fat\ncheck your microSD card\n");
-	  while(1) swiWaitForVBlank();
+    iprintf("NitroFS/FAT-Init fehlgeschlagen\n");
+    while (1)
+      swiWaitForVBlank();
   }
 
   st_directory_setup();
