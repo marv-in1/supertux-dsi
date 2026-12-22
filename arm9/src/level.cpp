@@ -283,6 +283,8 @@ Level::load(const std::string& subset, int level)
 int 
 Level::load(const std::string& filename)
 {
+  const char* base = strrchr(filename.c_str(), '/');
+  iprintf("Load: %s\n", base ? base + 1 : filename.c_str());
   lisp_object_t* root_obj = lisp_read_from_file(filename);
   if (!root_obj)
     {

@@ -25,9 +25,12 @@ all: $(ROM)
 nitro:
 	@mkdir -p build/nitro
 	python3 tools/convert_images.py data $(NITRODIR)
+	rm -rf $(NITRODIR)/levels
 	cp -r data/levels $(NITRODIR)/
+	find $(NITRODIR)/levels -name '*.json' -delete
 	cp data/*.strf data/*.txt data/*.bin $(NITRODIR)/ 2>/dev/null || true
 	cp data/images/tilesets/*.stgt $(NITRODIR)/images/tilesets/ 2>/dev/null || true
+	cp data/images/worldmap/*.stwt $(NITRODIR)/images/worldmap/ 2>/dev/null || true
 
 clean:
 	$(MAKE) -f Makefile.arm9 clean

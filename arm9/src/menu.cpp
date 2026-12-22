@@ -125,7 +125,6 @@ Menu::push_current(Menu* pmenu)
 void
 Menu::pop_current()
 {
-  iprintf("MENU pop_current\n");
   if (!last_menus.empty())
   {
     current_ = last_menus.back();
@@ -142,7 +141,6 @@ Menu::pop_current()
 void
 Menu::set_current(Menu* menu)
 {
-  if (!menu) iprintf("MENU set_current(NULL)!\n");
   last_menus.clear();
 
   if (menu)
@@ -405,7 +403,6 @@ Menu::action()
           break;
 
         case MN_ACTION:
-          iprintf("MN_ACTION hit item %d\n", active_item);
           Menu::set_current(0);
           item[active_item].toggled = true;
           break;
@@ -463,6 +460,13 @@ Menu::action()
     case MENU_ACTION_NONE:
       break;
     }
+
+    /* NDS-Port-Fix: menuaction ist sonst "latched" und action()
+       laeuft jeden Frame - die Selektion waere damit einer Taste
+       pro Frame weit gelaufen (Runaway-Menu, zufaellige Credits-
+       Crashes und Quit-Resets). Nach der Verarbeitung einmalig
+       zuruecksetzen: jede Taste wirkt exakt einmal. */
+    menuaction = MENU_ACTION_NONE;
   }
 
   MenuItem& new_item = item[active_item];

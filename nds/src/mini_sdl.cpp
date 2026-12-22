@@ -811,6 +811,8 @@ static struct
     { "SALCON.MOD", MOD_SALCON },
     { "theme.mod", MOD_THEME },
     { "credits.mod", MOD_THEME },
+    { "credits.ogg", MOD_THEME },
+    { "theme.ogg", MOD_THEME },
     { "leveldone", MOD_LEVELDONE },
 };
 

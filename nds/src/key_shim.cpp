@@ -38,30 +38,31 @@ extern void     stx_setTransferInputData_orig(uint32_t buttons, touchPosition *p
 
 /* --- oeffentliche API (ersetzt libnds keys.c im Link) --- */
 
-static uint32_t down_accum = 0;
-static uint32_t up_accum = 0;
+/* Perioden-Modell: Edges sind ab ihrer Registrierung bis zum NAECHSTEN
+ * scanKeys-Auruf gueltig. Jeder Leser in diesem Zeitfenster sieht sie,
+ * keiner kann sie einem anderen wegnehmen. Da Menu::action() als
+ * Zustands-Auswertung (menuaction) arbeitet, fuehrt mehrfaches Lesen
+ * nicht zu Mehrfach-Aktionen. */
+static uint32_t down_edges = 0;
+static uint32_t up_edges = 0;
 
 void scanKeys(void)
 {
     stx_scanKeys_orig();
 
-    /* Neue Edges akkumulieren statt vom naechsten scanKeys ueberschreiben: */
-    down_accum |= stx_keysDown_orig();
-    up_accum   |= stx_keysUp_orig();
+    /* Edges dieser Periode uebernehmen (gueltig bis zum naechsten Aufruf) */
+    down_edges = stx_keysDown_orig();
+    up_edges   = stx_keysUp_orig();
 }
 
 uint32_t keysDown(void)
 {
-    uint32_t r = down_accum;
-    down_accum = 0;
-    return r;
+    return down_edges;
 }
 
 uint32_t keysUp(void)
 {
-    uint32_t r = up_accum;
-    up_accum = 0;
-    return r;
+    return up_edges;
 }
 
 uint32_t keysHeld(void)
